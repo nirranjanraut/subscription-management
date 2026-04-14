@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Subscription Management System</title>
+    <!-- CDN-versioned CSS/JS for DNS caching -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css"
+          integrity="sha512-jnSuA4Ss2PkkikSOLtYs8BlYIeeIK1h99ty4YfvRPAlzr377vr3CXDb7sb7eEEBYjDtcYj+AjBH3FLv5uSJuXg=="
+          crossorigin="anonymous" referrerpolicy="no-referrer"/>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+          integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
+          crossorigin="anonymous" referrerpolicy="no-referrer"/>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow-sm">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold" href="#">
+            <i class="fa fa-id-card me-2"></i>SubsManager
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto gap-1">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" onclick="showView('dashboard')">
+                        <i class="fa fa-home me-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showView('subscribers')">
+                        <i class="fa fa-users me-1"></i>Subscribers
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showView('enroll')">
+                        <i class="fa fa-user-plus me-1"></i>Enroll
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showView('plans')">
+                        <i class="fa fa-tags me-1"></i>Plans
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showView('reports')">
+                        <i class="fa fa-chart-bar me-1"></i>Reports
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:9999">
+    <div id="appToast" class="toast align-items-center border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body fw-semibold" id="toastMsg"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid px-4 py-3">
+
+    <!-- ═══════════════ DASHBOARD VIEW ═══════════════ -->
+    <div id="view-dashboard">
+        <div class="d-flex align-items-center mb-4">
+            <h4 class="fw-bold mb-0"><i class="fa fa-home me-2 text-primary"></i>Dashboard</h4>
+            <button class="btn btn-sm btn-outline-secondary ms-auto" onclick="loadDashboard()">
+                <i class="fa fa-sync me-1"></i>Refresh
+            </button>
+        </div>
+
+        <!-- Stat cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm h-100 stat-card bg-success-subtle">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted small mb-1">Active</p>
+                                <h3 class="fw-bold mb-0 text-success" id="statActive">—</h3>
+                            </div>
+                            <div class="stat-icon bg-success text-white"><i class="fa fa-check-circle"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm h-100 stat-card bg-danger-subtle">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted small mb-1">Expired</p>
+                                <h3 class="fw-bold mb-0 text-danger" id="statExpired">—</h3>
+                            </div>
+                            <div class="stat-icon bg-danger text-white"><i class="fa fa-times-circle"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm h-100 stat-card bg-warning-subtle">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted small mb-1">Expiring Today</p>
+                                <h3 class="fw-bold mb-0 text-warning" id="statToday">—</h3>
+                            </div>
+                            <div class="stat-icon bg-warning text-white"><i class="fa fa-clock"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm h-100 stat-card bg-info-subtle">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted small mb-1">Expiring in 3 Days</p>
+                                <h3 class="fw-bold mb-0 text-info" id="stat3Days">—</h3>
+                            </div>
+                            <div class="stat-icon bg-info text-white"><i class="fa fa-calendar-alt"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expiring tables -->
+        <div class="row g-3">
+            <div class="col-12 col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-warning text-dark fw-semibold">
+                        <i class="fa fa-exclamation-triangle me-2"></i>Expiring Today
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 small">
+                                <thead class="table-light"><tr>
+                                    <th>Name</th><th>Phone</th><th>Plan</th><th>Expiry</th>
+                                </tr></thead>
+                                <tbody id="tbodyToday"><tr><td colspan="4" class="text-center text-muted py-3">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-info text-white fw-semibold">
+                        <i class="fa fa-calendar-check me-2"></i>Expiring in Next 3 Days
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 small">
+                                <thead class="table-light"><tr>
+                                    <th>Name</th><th>Phone</th><th>Plan</th><th>Expiry</th>
+                                </tr></thead>
+                                <tbody id="tbody3Days"><tr><td colspan="4" class="text-center text-muted py-3">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ SUBSCRIBERS VIEW ═══════════════ -->
+    <div id="view-subscribers" class="d-none">
+        <div class="d-flex align-items-center mb-4 flex-wrap gap-2">
+            <h4 class="fw-bold mb-0"><i class="fa fa-users me-2 text-primary"></i>Active Subscribers</h4>
+            <span class="badge bg-success ms-2" id="subsTotalBadge">0</span>
+            <div class="ms-auto d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" onclick="loadSubscribers(0)">
+                    <i class="fa fa-sync me-1"></i>Refresh
+                </button>
+                <button class="btn btn-sm btn-primary" onclick="showView('enroll')">
+                    <i class="fa fa-user-plus me-1"></i>New
+                </button>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-primary">
+                        <tr>
+                            <th>#</th><th>Name</th><th>Phone</th><th>Gender</th>
+                            <th>Plan</th><th>Enrolled</th><th>Expires</th>
+                            <th>Days Left</th><th>Status</th><th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody id="subsTableBody">
+                        <tr><td colspan="10" class="text-center py-4 text-muted">Loading subscribers...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer d-flex justify-content-between align-items-center">
+                <small class="text-muted" id="subsPageInfo">Page 1</small>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-secondary" id="btnPrev" onclick="changeSubsPage(-1)" disabled>
+                        <i class="fa fa-chevron-left"></i> Prev
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" id="btnNext" onclick="changeSubsPage(1)">
+                        Next <i class="fa fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ ENROLL VIEW ═══════════════ -->
+    <div id="view-enroll" class="d-none">
+        <div class="d-flex align-items-center mb-4">
+            <h4 class="fw-bold mb-0"><i class="fa fa-user-plus me-2 text-primary"></i>Enroll Subscriber</h4>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+
+                        <!-- Phone lookup -->
+                        <div class="mb-4 p-3 bg-light rounded">
+                            <label class="form-label fw-semibold small text-muted text-uppercase">
+                                <i class="fa fa-search me-1"></i>Quick Lookup by Phone
+                            </label>
+                            <div class="input-group">
+                                <input type="text" id="lookupPhone" class="form-control"
+                                       placeholder="Enter phone to pre-fill form"/>
+                                <button class="btn btn-outline-primary" onclick="lookupPhone()">
+                                    <i class="fa fa-search me-1"></i>Find
+                                </button>
+                            </div>
+                        </div>
+
+                        <form id="enrollForm" onsubmit="submitEnroll(event)">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Full Name *</label>
+                                    <input type="text" id="eName" class="form-control" required placeholder="John Doe"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Phone Number *</label>
+                                    <input type="text" id="ePhone" class="form-control" required placeholder="+91 9999999999"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Email</label>
+                                    <input type="email" id="eEmail" class="form-control" placeholder="optional"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Gender *</label>
+                                    <select id="eGender" class="form-select" required>
+                                        <option value="">-- Select --</option>
+                                        <option value="MALE">Male</option>
+                                        <option value="FEMALE">Female</option>
+                                        <option value="OTHER">Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Subscription Plan *</label>
+                                    <select id="ePlan" class="form-select" required onchange="onPlanChange()">
+                                        <option value="">-- Select Plan --</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Amount Paid *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">₹</span>
+                                        <input type="number" id="eAmount" class="form-control" step="0.01" min="0.01" required/>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Enrollment Date *</label>
+                                    <input type="date" id="eEnrollDate" class="form-control" required/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Calculated Expiry</label>
+                                    <input type="text" id="eExpiry" class="form-control bg-light" readonly placeholder="Auto-calculated"/>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Notes</label>
+                                    <textarea id="eNotes" class="form-control" rows="2" placeholder="Optional notes..."></textarea>
+                                </div>
+                            </div>
+                            <div class="mt-4 d-flex gap-2">
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="fa fa-save me-2"></i>Enroll Subscriber
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="resetEnrollForm()">
+                                    <i class="fa fa-times me-2"></i>Reset
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ PLANS VIEW ═══════════════ -->
+    <div id="view-plans" class="d-none">
+        <div class="d-flex align-items-center mb-4">
+            <h4 class="fw-bold mb-0"><i class="fa fa-tags me-2 text-primary"></i>Subscription Plans</h4>
+            <button class="btn btn-primary btn-sm ms-auto" onclick="openPlanModal(null)">
+                <i class="fa fa-plus me-1"></i>Add Plan
+            </button>
+        </div>
+        <div class="row g-3" id="plansGrid">
+            <div class="col-12 text-center text-muted py-4">Loading plans...</div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ REPORTS VIEW ═══════════════ -->
+    <div id="view-reports" class="d-none">
+        <div class="d-flex align-items-center mb-4 flex-wrap gap-2">
+            <h4 class="fw-bold mb-0"><i class="fa fa-chart-bar me-2 text-primary"></i>Reports</h4>
+        </div>
+
+        <!-- Period selector -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <div class="row g-3 align-items-end">
+                    <div class="col-auto">
+                        <label class="form-label small fw-semibold">Period</label>
+                        <select id="reportPeriod" class="form-select form-select-sm" onchange="onPeriodChange()">
+                            <option value="WEEK">This Week</option>
+                            <option value="MONTH" selected>This Month</option>
+                            <option value="FINANCIAL_YEAR">Financial Year (Apr–Mar)</option>
+                            <option value="CUSTOM">Custom Range</option>
+                        </select>
+                    </div>
+                    <div class="col-auto d-none" id="customRange">
+                        <label class="form-label small fw-semibold">From</label>
+                        <input type="date" id="reportFrom" class="form-control form-control-sm"/>
+                    </div>
+                    <div class="col-auto d-none" id="customRangeTo">
+                        <label class="form-label small fw-semibold">To</label>
+                        <input type="date" id="reportTo" class="form-control form-control-sm"/>
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-primary btn-sm" onclick="loadReport()">
+                            <i class="fa fa-search me-1"></i>Generate
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm text-center py-3">
+                    <div class="h4 fw-bold text-success mb-1" id="rActive">—</div>
+                    <div class="small text-muted">Active</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm text-center py-3">
+                    <div class="h4 fw-bold text-danger mb-1" id="rExpired">—</div>
+                    <div class="small text-muted">Expired</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm text-center py-3">
+                    <div class="h4 fw-bold text-secondary mb-1" id="rInactive">—</div>
+                    <div class="small text-muted">Inactive</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm text-center py-3">
+                    <div class="h4 fw-bold text-primary mb-1" id="rRevenue">—</div>
+                    <div class="small text-muted">Revenue in Period</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly trend table + chart -->
+        <div class="row g-3">
+            <div class="col-12 col-lg-5">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header fw-semibold bg-white border-bottom">Monthly Breakdown</div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 small">
+                                <thead class="table-light">
+                                    <tr><th>Month</th><th>Subscribers</th><th>Revenue (₹)</th></tr>
+                                </thead>
+                                <tbody id="rMonthlyTable">
+                                    <tr><td colspan="3" class="text-center text-muted py-3">Generate report to view</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-7">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header fw-semibold bg-white border-bottom">Subscription Trend</div>
+                    <div class="card-body d-flex align-items-center justify-content-center" style="min-height:280px">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /container -->
+
+<!-- ═══ PLAN MODAL ═══ -->
+<div class="modal fade" id="planModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="planModalTitle">Add Plan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="planForm" onsubmit="submitPlan(event)">
+                    <input type="hidden" id="planId"/>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Plan Name *</label>
+                        <input type="text" id="planName" class="form-control" required/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Purchase Cost (₹) *</label>
+                        <input type="number" id="planCost" class="form-control" step="0.01" min="0.01" required/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Duration (Days) *</label>
+                        <input type="number" id="planDays" class="form-control" min="1" required/>
+                    </div>
+                    <div class="mb-3">
+                        <input type="checkbox" id="includeHoliday" class="form-check-input"/>
+                        <label class="form-label fw-semibold" for="includeHoliday">Include Holiday *</label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea id="planDesc" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="planActive" checked/>
+                        <label class="form-check-label fw-semibold" for="planActive">Active</label>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="planSubmitBtn">Save Plan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ SUBSCRIBER DETAIL MODAL ═══ -->
+<div class="modal fade" id="subModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Subscriber Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="subModalBody">Loading...</div>
+            <div class="modal-footer" id="subModalFooter"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ EXTENSION MODAL ═══ -->
+<div class="modal fade" id="extModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-pink text-dark">
+                <h5 class="modal-title"><i class="fa fa-heart me-2 text-danger"></i>Grant Extension</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="extSubId"/>
+                <p class="text-muted small mb-3">Grant extension days for female subscriber's monthly cycle.</p>
+                <label class="form-label fw-semibold">Extension Days *</label>
+                <input type="number" id="extDays" class="form-control" min="1" max="31" value="5"/>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-danger btn-sm" onclick="submitExtension()">
+                    <i class="fa fa-check me-1"></i>Grant
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JS CDN (dns-cached) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"
+        integrity="sha512-7Pi/otdlbbCR+LnW+F7PwFcSDJOuUJB3OxtEHbg4vSMvzvJjde4Po1v4BR9Gdc9aXNUNFVUY+SK51wWT8WF0Gg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

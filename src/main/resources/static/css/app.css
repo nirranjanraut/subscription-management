@@ -1,0 +1,114 @@
+/* ─── App-wide ─── */
+body {
+    background: #f4f6fb;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+}
+
+/* ─── Stat cards ─── */
+.stat-card {
+    border-radius: 12px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,.12) !important;
+}
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+/* ─── Cards ─── */
+.card {
+    border-radius: 12px;
+}
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+    padding: .75rem 1rem;
+}
+
+/* ─── Tables ─── */
+.table thead th {
+    font-size: .78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    white-space: nowrap;
+}
+.table td {
+    vertical-align: middle;
+}
+
+/* ─── Badges ─── */
+.badge-active   { background-color: #198754; }
+.badge-expired  { background-color: #dc3545; }
+.badge-inactive { background-color: #6c757d; }
+
+/* ─── Days-left colouring ─── */
+.days-critical { color: #dc3545; font-weight: 700; }
+.days-warning  { color: #fd7e14; font-weight: 600; }
+.days-ok       { color: #198754; }
+
+/* ─── Navbar active ─── */
+.navbar .nav-link.active {
+    background: rgba(255,255,255,.15);
+    border-radius: 8px;
+}
+.navbar .nav-link:hover {
+    background: rgba(255,255,255,.1);
+    border-radius: 8px;
+}
+
+/* ─── Plan card ─── */
+.plan-card {
+    border-radius: 14px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.plan-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,.13) !important;
+}
+.plan-card .plan-price {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #0d6efd;
+}
+.plan-card .plan-days {
+    font-size: .88rem;
+    color: #6c757d;
+}
+
+/* ─── Toast ─── */
+#appToast { min-width: 260px; }
+.toast-success { background: #198754 !important; color: #fff; }
+.toast-error   { background: #dc3545 !important; color: #fff; }
+.toast-info    { background: #0dcaf0 !important; color: #000; }
+
+/* ─── Spinner overlay ─── */
+.loading-row td {
+    padding: 2rem;
+    text-align: center;
+    color: #adb5bd;
+}
+
+/* ─── Section fade-in ─── */
+[id^="view-"] {
+    animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 576px) {
+    .stat-icon { display: none; }
+    h4 { font-size: 1.1rem; }
+}
